@@ -8,6 +8,8 @@ const launch = process.argv.includes('--launch');
 const ignored = new Set(['.git', '.local-qa', 'node_modules']);
 const errors = [];
 const pages = new Map();
+const counts = [];
+const legalDecisions = new Set();
 const reportPath = file => path.relative(root,file).split(path.sep).join('/');
 
 async function collect(directory) {
@@ -40,10 +42,13 @@ for (const [file,source] of pages) {
     continue;
   }
   const parsed = tags(source);
-  const placeholders = [...source.matchAll(/\[[A-Z][A-Z0-9 _-]*\]/g)];
+  const placeholders = [...source.matchAll(/\[(?!CONFIRM\b)[A-Z][A-Z0-9 _-]*\]/g)];
+  const confirmations = [...source.matchAll(/\[CONFIRM(?:\s*:[^\]]*)?\]/g)];
+  for (const confirmation of confirmations) legalDecisions.add(confirmation[0]);
+  counts.push({file:label,placeholders:placeholders.length,confirmations:confirmations.length});
   const placeholderNames = [...new Set(placeholders.map(match=>match[0]))];
   const placeholderSummary = placeholderNames.length?` (${placeholderNames.join(', ')})`:'';
-  console.log(`${label}: ${placeholders.length} placeholder occurrence(s)${placeholderSummary}`);
+  console.log(`${label}: ${placeholders.length} placeholder(s)${placeholderSummary}; ${confirmations.length} CONFIRM occurrence(s)`);
   const pageIds = new Set();
   for (const {attrs} of parsed) if (attrs.id) {
     if (pageIds.has(attrs.id)) errors.push(`${label}: duplicate id "${attrs.id}"`);
@@ -54,9 +59,23 @@ for (const [file,source] of pages) {
   if (h1Count!==1) errors.push(`${label}: expected exactly one <h1>, found ${h1Count}`);
   if (!parsed.some(x=>x.tag==='html' && x.attrs.lang==='bn')) errors.push(`${label}: missing lang="bn"`);
   if (!parsed.some(x=>x.tag==='meta' && x.attrs.name?.toLowerCase()==='viewport' && /width=device-width/.test(x.attrs.content??''))) errors.push(`${label}: missing responsive viewport meta`);
+  for (const property of ['og:title','og:description','og:image']) {
+    const meta=parsed.find(x=>x.tag==='meta' && x.attrs.property?.toLowerCase()===property);
+    if (!meta?.attrs.content?.trim()) errors.push(`${label}: missing ${property} meta`);
+  }
+  if (!parsed.some(x=>x.tag==='meta' && x.attrs.name==='twitter:card' && x.attrs.content==='summary_large_image')) errors.push(`${label}: missing twitter:card meta`);
+  if (!parsed.some(x=>x.tag==='meta' && x.attrs.name==='theme-color' && x.attrs.content?.toUpperCase()==='#002777')) errors.push(`${label}: missing brand theme-color #002777`);
+  if (!parsed.some(x=>x.tag==='link' && /(?:^|\s)icon(?:\s|$)/i.test(x.attrs.rel??'') && /\.ico(?:[?#]|$)/i.test(x.attrs.href??''))) errors.push(`${label}: missing ICO favicon link`);
+  if (!parsed.some(x=>x.tag==='link' && x.attrs.rel==='icon' && x.attrs.sizes==='32x32' && x.attrs.href)) errors.push(`${label}: missing 32px favicon link`);
+  if (!parsed.some(x=>x.tag==='link' && x.attrs.rel==='apple-touch-icon' && x.attrs.sizes==='180x180' && x.attrs.href)) errors.push(`${label}: missing apple-touch-icon link`);
   for (const {tag,attrs} of parsed) {
     if ('style' in attrs) errors.push(`${label}: inline style on <${tag}>`);
     if (tag==='img' && !('alt' in attrs)) errors.push(`${label}: <img> without alt`);
+    if (tag==='img') {
+      for (const dimension of ['width','height']) if (!/^[1-9]\d*$/.test(attrs[dimension]??'')) errors.push(`${label}: <img> missing or invalid ${dimension}`);
+      if (!attrs.src?.trim()) errors.push(`${label}: <img> missing src`);
+    }
+    if ('data-seats-taken' in attrs && !['','[Y]'].includes(attrs['data-seats-taken']) && (!/^\d+$/.test(attrs['data-seats-taken']) || Number(attrs['data-seats-taken'])>500)) errors.push(`${label}: seat count must be an integer 0–500 or [Y] while unknown`);
     if (tag==='a' && /^https?:\/\/t\.me(?:\/|$)/i.test(attrs.href??'')) {
       const rel = new Set((attrs.rel??'').toLowerCase().split(/\s+/));
       if (attrs.target!=='_blank' || !rel.has('noopener') || !rel.has('noreferrer')) errors.push(`${label}: Telegram link must use target="_blank" and rel="noopener noreferrer"`);
@@ -64,8 +83,10 @@ for (const [file,source] of pages) {
   }
   if (launch) {
     if (placeholders.length || parsed.some(x=>'data-placeholder' in x.attrs || /\bis-placeholder\b/.test(x.attrs.class??''))) errors.push(`${label}: unresolved placeholders${placeholderSummary}`);
+    if (confirmations.length) errors.push(`${label}: ${confirmations.length} legal CONFIRM marker(s) remain`);
+    if (parsed.some(x=>'data-seats-taken' in x.attrs && ['','[Y]'].includes(x.attrs['data-seats-taken']))) errors.push(`${label}: actual seats taken is not configured`);
     if (parsed.some(x=>x.tag==='meta' && /^(robots|googlebot|bingbot)$/i.test(x.attrs.name??'') && /\b(noindex|none)\b/i.test(x.attrs.content??''))) errors.push(`${label}: noindex meta remains`);
-    if (/DRAFT\s*[-–—]/i.test(source)) errors.push(`${label}: legal draft banner remains`);
+    if (/DRAFT\s*(?:[-–—]|pending legal review)/i.test(source)) errors.push(`${label}: legal draft banner remains`);
   }
 }
 
@@ -84,19 +105,25 @@ async function checkReference(file,value,attribute) {
     if (stat.isDirectory()) target=path.join(target,'index.html');
     await fs.access(target);
   } catch { errors.push(`${label}: missing relative ${attribute} "${value}"`); return; }
-  if (attribute==='href' && fragment && pages.has(target) && !ids.get(target).has(fragment)) errors.push(`${label}: missing anchor "${value}"`);
+  if (attribute==='href' && fragment && pages.has(target)) {
+    const targetIds=ids.get(target)??new Set(tags(pages.get(target)).map(x=>x.attrs.id).filter(Boolean));
+    if (!targetIds.has(fragment)) errors.push(`${label}: missing anchor "${value}"`);
+  }
 }
 for (const [file,source] of pages) {
   if (reportPath(file).startsWith('reference/')) continue;
-  for (const {attrs} of tags(source)) {
+  for (const {tag,attrs} of tags(source)) {
     for (const attribute of ['href','src','poster']) if (attribute in attrs) await checkReference(file,attrs[attribute],attribute);
     if (attrs.srcset) for (const candidate of attrs.srcset.split(',')) await checkReference(file,candidate.trim().split(/\s+/)[0],'srcset');
+    if (tag==='meta' && ['og:image','twitter:image'].includes(attrs.property??attrs.name)) await checkReference(file,attrs.content??'','social image');
   }
 }
 if (launch) {
   const robots = await fs.readFile(path.join(root,'robots.txt'),'utf8').catch(()=> '');
   if (/^\s*Disallow\s*:\s*\S+/im.test(robots)) errors.push('robots.txt: Disallow directive remains');
 }
+console.log(`Remaining: ${counts.reduce((n,x)=>n+x.placeholders,0)} ordinary placeholder(s), ${counts.reduce((n,x)=>n+x.confirmations,0)} CONFIRM occurrence(s), ${legalDecisions.size} distinct legal decision(s).`);
+for (const decision of legalDecisions) console.log(`  ${decision}`);
 if (errors.length) {
   for (const error of errors) console.error(`FAIL ${error}`);
   console.error(`${launch?'Launch':'Site'} check failed: ${errors.length} issue(s).`);

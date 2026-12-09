@@ -8,7 +8,6 @@ The approved Telegram group/channel links, 500-seat capacity, 15 January 2027 de
 | --- | --- | --- |
 | `[N]` | `index.html`: Early Free Access benefit and both FAQ variants; `terms.html`: Bengali and English Early Free Access sections | Number of free days. It remains a launch blocker. |
 | `[Y]` | `index.html`: single `data-seats-taken` attribute | Actual seats taken, 0–500. Count and bar are hidden while unknown; configure only this attribute as described in README. |
-| `[CONTACT EMAIL]` | All site footers | Replace with the supplied contact email in Part D. |
 
 ## Legal confirmations
 
@@ -33,12 +32,12 @@ All three legal pages are **Draft pending legal review**, version Draft 1.0, las
 
 | Site page | Ordinary placeholders | CONFIRM occurrences |
 | --- | ---: | ---: |
-| `404.html` | 1 | 0 |
-| `account-deletion.html` | 1 | 10 |
-| `index.html` | 5 | 0 |
-| `privacy.html` | 1 | 14 |
-| `terms.html` | 3 | 10 |
+| `404.html` | 0 | 0 |
+| `account-deletion.html` | 0 | 10 |
+| `index.html` | 4 | 0 |
+| `privacy.html` | 0 | 14 |
+| `terms.html` | 2 | 10 |
 
-Total: **11 ordinary placeholder occurrences** and **34 CONFIRM occurrences (12 distinct decisions)**. Source exports, source legal drafts and ignored screenshot originals are not launch inputs.
+Total: **6 ordinary placeholder occurrences** and **34 CONFIRM occurrences (12 distinct decisions)**. Source exports, source legal drafts and ignored screenshot originals are not launch inputs.
 
 Keep `noindex` and `robots.txt` Disallow until launch. Resolve the markers, review all legal text, remove draft banners only after review, then pass `npm run check:launch`. The terms must explain how free access ends and how the day limit and deadline interact; no paid continuation or automatic renewal has been promised.

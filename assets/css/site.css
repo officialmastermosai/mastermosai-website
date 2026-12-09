@@ -542,3 +542,11 @@ details[open] > summary::after { content: '−'; }
 .legal-languages { display: flex; flex-wrap: wrap; gap: var(--size-12); }
 .legal-languages a { min-height: var(--size-48); padding: var(--size-8) var(--size-16); border: var(--size-1) solid var(--navy); border-radius: var(--size-12); }
 .confirm { background: var(--yellow); color: var(--navy); padding-inline: var(--size-4); box-decoration-break: clone; -webkit-box-decoration-break: clone; overflow-wrap: anywhere; }
+
+/* Live footer contact links and the standalone error-page brand. */
+.contact-email { display: inline-flex; align-items: center; min-height: var(--size-48); max-width: 100%; overflow-wrap: anywhere; }
+.error-brand { flex-wrap: wrap; font-size: var(--size-24); }
+.error-brand .brand-icon { width: var(--size-96); height: var(--size-96); }
+.early-terms a { display: inline-flex; align-items: center; min-height: var(--size-48); }
+
+.app-brand { color: var(--card); }
