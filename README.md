@@ -31,10 +31,16 @@ In the repository, choose **Settings > Pages > Deploy from branch > main > / (ro
 ## Launch checklist
 
 - Resolve every item in [PLACEHOLDERS.md](PLACEHOLDERS.md), including final legal text and what happens when free access expires. Replace each placeholder URL and remove its `is-placeholder` class and `data-placeholder` attribute.
-- Review the illustrative seat bar's `35%` fill against the actual `[Y] / [X]` ratio.
+- Set the real seat count as documented below; keep it hidden while unknown.
 - Remove every `noindex` meta tag and the `Disallow: /` line in `robots.txt`; remove the legal draft banners after approval.
 - Run `npm run check:launch` successfully.
 - Test on a real Android phone, including safe-area padding, installation guidance, swipe cards, keyboard navigation, reduced motion, and a browser without scroll timelines.
 - Run Lighthouse mobile and achieve at least 90 before launch.
 
 See [TESTING.md](TESTING.md) for local verification and the section-by-section design comparison. No push or deployment has been performed.
+
+## Early Free Access configuration
+
+Capacity is 500 and the deadline is 15 January 2027 (displayed as `প্রথম ৫০০ জন` and `১৫ জানুয়ারি ২০২৭ পর্যন্ত`). `[N]` free days is still undecided and blocks launch.
+
+`index.html` contains one `.seat-status` element with `data-seats-taken="[Y]"`. The entire count and progress bar stay hidden while this value is `[Y]` or empty. When the actual count is known, replace only that attribute value with an integer from `0` to `500`, e.g. `data-seats-taken="125"`. CSS derives both `125 / 500` and the 25% fill from that single attribute. No inline styles, duplicate count, manual percentage, or JavaScript are needed. Browsers without typed CSS `attr()` show the configured count without the progress graphic.
