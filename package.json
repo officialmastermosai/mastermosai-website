@@ -1,0 +1,6 @@
+{
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "check:launch": "node scripts/check.mjs --launch"
+  }
+}
