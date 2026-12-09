@@ -21,12 +21,23 @@ The privacy, terms and account-deletion pages open in Bengali; add `#en` for Eng
 
 ## Releases
 
+The APK is published as a GitHub Release on **this** public repo (`officialmastermosai/mastermosai-website`), never on the private app repo. No page or doc may link to the private repo; `npm run check` fails if one does.
+
+- Releases page: https://github.com/officialmastermosai/mastermosai-website/releases
+- Direct APK pattern: `https://github.com/officialmastermosai/mastermosai-website/releases/download/v<version>/mastermosai-<version>.apk`
+- Current: version 0.9.1, SHA-256 `D85918AE5AAC354BE590732E9492DD7DAF9603E00C168E392BBFBD75AB73958E`
+
+**The download button is currently PENDING.** It links to the releases page, is marked "শীঘ্রই" with a dashed outline, and a visible note says the release is not yet published. To switch it on:
+
+1. Create the release on this repo with tag `v<version>` and attach the APK named exactly `mastermosai-<version>.apk`.
+2. Compute the SHA-256 of that file, then run:
+
 ```sh
-node scripts/update-release.mjs 0.9.2 YOUR_64_CHARACTER_SHA256
+node scripts/update-release.mjs 0.9.1 YOUR_64_CHARACTER_SHA256 --live
 npm run check
 ```
 
-Use the SHA-256 of the actual released APK. The script validates both arguments, updates the single version badge and checksum, and keeps the GitHub Releases link. Review the changes, commit to `main`, and publish only when authorized.
+`--live` points the button straight at the APK and removes the pending note. For a later version, run the same command with the new version and checksum (keep `--live`; without it a pending button stays pending). `npm run check` fails if the download URL, file name, version badge and SHA-256 line disagree on the version, and `npm run check:launch` fails while the button is still pending. Review, commit to `main`, and publish only when authorized.
 
 ## GitHub Pages
 

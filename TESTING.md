@@ -13,6 +13,8 @@ The site remains plain HTML/CSS with no build step, required JavaScript, or runt
 - With normal motion, all four existing story screens reach full opacity at their corresponding panel. Brand icons in them load successfully. The desktop story/motion layout edits present before this task remain in the working tree.
 - Approved derivatives were generated without redrawing or recolouring the artwork. `og.png` is 1200×630 with the supplied feature graphic centred, undistorted, on #002777. Source provenance and generation instructions are in `assets/img/README.md`.
 
+- Release links: the APK is published on this public repo (`officialmastermosai/mastermosai-website`). `npm run check` fails on any mention of the private app repo and when the download URL, file name, version badge and SHA-256 line disagree on the version. The download button is marked pending until the release exists (see README, Releases).
+
 ## Remaining launch blockers
 
 | Page | Ordinary markers | CONFIRM occurrences |

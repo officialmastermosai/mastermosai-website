@@ -288,3 +288,6 @@
 /* Optical centring: Bengali glyphs carry tall ascenders, so nudge by eye (screenshot-checked). */
 .ann-text, .ann-cd, .ann-link { position: relative; top: -1px; }
 .chip { padding: 9px 16px 7px; }
+.release-pending { font-size: 16px; line-height: 1.65; border-left: 4px solid var(--gold, #FFC21A); padding-left: 12px; }
+.release-pending b { color: var(--navy); }
+.bt.is-pending { border: 2px dashed currentColor; }

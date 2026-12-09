@@ -7,6 +7,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const launch = process.argv.includes('--launch');
 const ignored = new Set(['.git', '.local-qa', 'node_modules']);
 const errors = [];
+const PRIVATE_REPO = /officialmastermosai\/mastermosai-app/i;
+const PUBLIC_REPO = 'https://github.com/officialmastermosai/mastermosai-website';
 const pages = new Map();
 const counts = [];
 const legalDecisions = new Set();
@@ -43,6 +45,32 @@ for (const [file,source] of pages) {
   }
   if (/ভিডিও\s*ক্লাস/.test(source)) errors.push(`${label}: "ভিডিও ক্লাস" is not a real feature; use "ভিডিও ব্যাখ্যা"`);
   const parsed = tags(source);
+  if (PRIVATE_REPO.test(source)) errors.push(`${label}: links to or mentions the private repo officialmastermosai/mastermosai-app`);
+  if (label==='index.html') {
+    const btn=parsed.find(x=>x.attrs.id==='apk-download');
+    const ver=/^(\d+\.\d+\.\d+\S*)\s/.exec(source.match(/<span[^>]*id="release-version"[^>]*>([^<]+)</)?.[1]??'')?.[1];
+    const file=source.match(/<code[^>]*id="release-file"[^>]*>([^<]+)</)?.[1];
+    const sha=source.match(/<code[^>]*id="release-sha256"[^>]*>([^<]+)</)?.[1];
+    if (!btn) errors.push(`${label}: missing #apk-download button`);
+    else {
+      const url=btn.attrs['data-apk-url']??'';
+      const m=url.match(/^https:\/\/github\.com\/officialmastermosai\/mastermosai-website\/releases\/download\/v([^/]+)\/mastermosai-([^/]+)\.apk$/);
+      if (!m) errors.push(`${label}: data-apk-url must match ${PUBLIC_REPO}/releases/download/v<version>/mastermosai-<version>.apk`);
+      else {
+        if (m[1]!==m[2]) errors.push(`${label}: download URL tag v${m[1]} and file mastermosai-${m[2]}.apk disagree`);
+        if (m[1]!==ver) errors.push(`${label}: download URL version ${m[1]} disagrees with version badge ${ver}`);
+        if (file!==`mastermosai-${m[1]}.apk`) errors.push(`${label}: SHA-256 line file name "${file}" disagrees with download version ${m[1]}`);
+      }
+      if (!/^[A-F\d]{64}$/.test(sha??'')) errors.push(`${label}: SHA-256 must be 64 uppercase hex characters`);
+      const status=btn.attrs['data-release-status'];
+      if (status==='live') { if (btn.attrs.href!==url) errors.push(`${label}: live download button must link to data-apk-url`); }
+      else if (status==='pending') {
+        if (btn.attrs.href!==`${PUBLIC_REPO}/releases`) errors.push(`${label}: pending download button must link to the releases page`);
+        if (!/release-pending-note/.test(source) || !/is-pending/.test(btn.attrs.class??'')) errors.push(`${label}: pending download button must be visibly marked`);
+        if (launch) errors.push(`${label}: download is still pending; run update-release.mjs --live after publishing the release`);
+      } else errors.push(`${label}: data-release-status must be "pending" or "live"`);
+    }
+  }
   const placeholders = [...source.matchAll(/\[(?!CONFIRM\b)[A-Z][A-Z0-9 _-]*\]/g)];
   const confirmations = [...source.matchAll(/\[CONFIRM(?:\s*:[^\]]*)?\]/g)];
   for (const confirmation of confirmations) legalDecisions.add(confirmation[0]);
@@ -134,6 +162,10 @@ for (const [file,source] of pages) {
     if (attrs.srcset) for (const candidate of attrs.srcset.split(',')) await checkReference(file,candidate.trim().split(/\s+/)[0],'srcset');
     if (tag==='meta' && ['og:image','twitter:image'].includes(attrs.property??attrs.name)) await checkReference(file,attrs.content??'','social image');
   }
+}
+for (const doc of ['README.md','TESTING.md','PLACEHOLDERS.md']) {
+  const text=await fs.readFile(path.join(root,doc),'utf8').catch(()=> '');
+  if (PRIVATE_REPO.test(text)) errors.push(`${doc}: mentions the private repo officialmastermosai/mastermosai-app`);
 }
 if (launch) {
   const robots = await fs.readFile(path.join(root,'robots.txt'),'utf8').catch(()=> '');
