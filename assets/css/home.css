@@ -7,7 +7,10 @@
 /* Banner: text only, no shadow, thin border below the header. */
 .announcement { font-size: 14px; }
 .announcement b { color: var(--yellow); }
-.announcement-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; padding-block: 8px; }
+.announcement-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; padding-block: 8px; }
+.announcement-inner > * { align-self: center; margin: 0; line-height: 1.5; }
+.announcement .badge { display: inline-flex; align-items: center; padding: 3px 10px 3px; line-height: 1.4; }
+.ann-pill { order: 0; } .ann-cd { order: 1; } .ann-text { order: 2; flex: 1 0 100%; text-align: center; } .ann-link { order: 3; }
 
 /* Hero */
 .hero { position: relative; overflow: hidden; background: radial-gradient(500px 300px at 80% 20%, rgba(255,194,26,.16), rgba(255,194,26,0)), linear-gradient(180deg, var(--gradient-top), var(--gradient-bottom) 85%); color: var(--card); }
@@ -31,8 +34,8 @@
 /* Marquee */
 .marquee { padding: 6px 0 36px; overflow: hidden; }
 .mq { display: flex; width: max-content; }
-.mq > span { display: inline-flex; align-items: center; gap: 22px; padding-right: 22px; font-size: 16px; font-weight: 600; white-space: nowrap; }
-.mq i { width: 5px; height: 5px; border-radius: 3px; background: #E0A800; }
+.mq-set { display: flex; flex: none; align-items: center; gap: 22px; padding-right: 22px; font-size: 16px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.mq i { flex: none; width: 5px; height: 5px; border-radius: 3px; background: #E0A800; }
 
 /* Features */
 .features { padding-bottom: var(--sp); }
@@ -147,6 +150,7 @@
   .bottom-bar { display: none; }
   .site-footer .footer-inner { padding-bottom: 44px; }
   .announcement-inner { gap: 6px 14px; }
+  .ann-text { flex: 0 1 auto; order: 1; } .ann-cd { order: 2; }
   .hero { background: radial-gradient(900px 500px at 78% 30%, rgba(255,194,26,.16), rgba(255,194,26,0)), linear-gradient(180deg, var(--gradient-top), var(--gradient-bottom) 85%); }
   .hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px; padding-top: clamp(36px, 6vw, 72px); padding-bottom: clamp(100px, 12vw, 140px); }
   .hero-copy { gap: 22px; }
@@ -159,7 +163,7 @@
   .hero-waves, .footer-waves { height: 80px; }
   .hero-waves svg { width: 200%; }
   .marquee { padding: 8px 0 56px; }
-  .mq > span { font-size: 18px; gap: 28px; padding-right: 28px; }
+  .mq-set { font-size: 18px; gap: 28px; padding-right: 28px; }
   .mq i { width: 6px; height: 6px; }
   .feat-head { gap: 10px; margin-bottom: 24px; }
   .feat-head p { font-size: 17px; }
@@ -219,7 +223,7 @@
 }
 @media (min-width: 768px) and (max-width: 1023px) { .features .more-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) {
-  .more-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .more-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .early-benefits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .chip { display: block; }
   .chip-a { left: -64px; top: 14%; } .chip-b { right: -56px; top: 42%; } .chip-c { left: -48px; bottom: 16%; }
@@ -276,7 +280,11 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mq { width: 100%; flex-wrap: wrap; justify-content: center; }
-  .mq > span { flex-wrap: wrap; justify-content: center; white-space: normal; padding: 8px 20px; }
-  .mq > span + span { display: none; }
+  .mq { width: 100%; animation: none; }
+  .mq-set { flex-wrap: wrap; justify-content: center; gap: 4px 28px; padding: 0 20px; width: 100%; white-space: normal; }
+  .mq-set ~ .mq-set, .mq .dup, .mq i { display: none; }
 }
+
+/* Optical centring: Bengali glyphs carry tall ascenders, so nudge by eye (screenshot-checked). */
+.ann-text, .ann-cd, .ann-link { position: relative; top: -1px; }
+.chip { padding: 9px 16px 7px; }
