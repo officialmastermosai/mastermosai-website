@@ -1,12 +1,11 @@
 # Owner decisions before launch
 
-The approved Telegram group/channel links, 500-seat capacity, 15 January 2027 deadline, developer identity, contact email and legal-page destinations are resolved. All Telegram links use `target="_blank" rel="noopener noreferrer"`. See `reference/legal/WEBSITE_SOURCE_NOTES.md` for the owner's current facts and their precedence over older app drafts.
+Free access for everyone runs until 15 January 2027 23:59 IST or until 500 seats are taken, whichever is earlier; there is no per-user free-day count. The approved Telegram group/channel links, 500-seat capacity, 15 January 2027 deadline, developer identity, contact email and legal-page destinations are resolved. All Telegram links use `target="_blank" rel="noopener noreferrer"`. See `reference/legal/WEBSITE_SOURCE_NOTES.md` for the owner's current facts and their precedence over older app drafts.
 
 ## Remaining ordinary placeholders
 
 | Marker | Location | Decision |
 | --- | --- | --- |
-| `[N]` | `index.html`: Early Free Access benefit and both FAQ variants; `terms.html`: Bengali and English Early Free Access sections | Number of free days. It remains a launch blocker. |
 | `[Y]` | `index.html`: single `data-seats-taken` attribute | Actual seats taken, 0–500. Count and bar are hidden while unknown; configure only this attribute as described in README. |
 
 ## Legal confirmations
@@ -23,7 +22,7 @@ All three legal pages are **Draft pending legal review**, version Draft 1.0, las
 | `[CONFIRM: current processing regions and international data transfers]` | [privacy.html#privacy-bn-processors](privacy.html#privacy-bn-processors), [privacy.html#privacy-en-processors](privacy.html#privacy-en-processors) |
 | `[CONFIRM: consent withdrawal and rights-request process and response time]` | [privacy.html#privacy-bn-rights](privacy.html#privacy-bn-rights), [privacy.html#privacy-en-rights](privacy.html#privacy-en-rights) |
 | `[CONFIRM: incident response and user breach-notification procedure]` | [privacy.html#privacy-bn-security](privacy.html#privacy-bn-security), [privacy.html#privacy-en-security](privacy.html#privacy-en-security) |
-| `[CONFIRM: free-day start point, deadline time and timezone, and how the limits interact]` | [terms.html#terms-bn-early](terms.html#terms-bn-early), [terms.html#terms-en-early](terms.html#terms-en-early) |
+| `[CONFIRM: pricing or access after the free period]` | [terms.html#terms-bn-early](terms.html#terms-bn-early), [terms.html#terms-en-early](terms.html#terms-en-early) |
 | `[CONFIRM: copyright ownership and personal-use licence scope]` | [terms.html#terms-bn-content](terms.html#terms-bn-content), [terms.html#terms-en-content](terms.html#terms-en-content) |
 | `[CONFIRM: liability limit and mandatory statutory exceptions]` | [terms.html#terms-bn-liability](terms.html#terms-bn-liability), [terms.html#terms-en-liability](terms.html#terms-en-liability) |
 | `[CONFIRM: governing law and competent courts]` | [terms.html#terms-bn-law](terms.html#terms-bn-law), [terms.html#terms-en-law](terms.html#terms-en-law) |
@@ -34,10 +33,10 @@ All three legal pages are **Draft pending legal review**, version Draft 1.0, las
 | --- | ---: | ---: |
 | `404.html` | 0 | 0 |
 | `account-deletion.html` | 0 | 10 |
-| `index.html` | 4 | 0 |
+| `index.html` | 1 | 0 |
 | `privacy.html` | 0 | 14 |
-| `terms.html` | 2 | 10 |
+| `terms.html` | 0 | 10 |
 
-Total: **6 ordinary placeholder occurrences** and **34 CONFIRM occurrences (12 distinct decisions)**. Source exports, source legal drafts and ignored screenshot originals are not launch inputs.
+Total: **1 ordinary placeholder occurrence** and **34 CONFIRM occurrences (12 distinct decisions)**. Source exports, source legal drafts and ignored screenshot originals are not launch inputs.
 
 Keep `noindex` and `robots.txt` Disallow until launch. Resolve the markers, review all legal text, remove draft banners only after review, then pass `npm run check:launch`. The terms must explain how free access ends and how the day limit and deadline interact; no paid continuation or automatic renewal has been promised.

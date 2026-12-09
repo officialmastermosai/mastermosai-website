@@ -1,6 +1,6 @@
 # MastermosAI
 
-Plain static Bengali marketing site for the Android exam-prep beta. No framework, build step, runtime JavaScript, or npm dependencies. The desktop and phone specifications are preserved in `reference/`.
+Plain static Bengali marketing site for the Android exam-prep beta. No framework, build step, or npm dependencies. The only JavaScript is a tiny inline progressive-enhancement countdown in `index.html`; without it the static date shows. The desktop and phone specifications are preserved in `reference/`.
 
 ## Preview and checks
 
@@ -34,7 +34,7 @@ In the repository, choose **Settings > Pages > Deploy from branch > main > / (ro
 
 ## Launch checklist
 
-- Resolve every item in [PLACEHOLDERS.md](PLACEHOLDERS.md), including legal review, effective date, `[N]`, `[Y]` and all CONFIRM decisions.
+- Resolve every item in [PLACEHOLDERS.md](PLACEHOLDERS.md), including legal review, effective date, `[Y]` and all CONFIRM decisions.
 - Set the real seat count as documented below; keep it hidden while unknown.
 - Remove every `noindex` meta tag and the `Disallow: /` line in `robots.txt`; remove the legal draft banners after approval.
 - Run `npm run check:launch` successfully.
@@ -45,10 +45,10 @@ See [TESTING.md](TESTING.md) for local verification and the section-by-section d
 
 ## Early Free Access configuration
 
-Capacity is 500 and the deadline is 15 January 2027 (displayed as `প্রথম ৫০০ জন` and `১৫ জানুয়ারি ২০২৭ পর্যন্ত`). `[N]` free days is still undecided and blocks launch.
+Capacity is 500 and free access for everyone ends on 15 January 2027 23:59 IST (Asia/Kolkata), or when 500 seats are taken, whichever is earlier. The inline script in `index.html` (search `2027-01-15T23:59:00+05:30`) shows "আর মাত্র X দিন বাকি" in the banner, the Early Free Access card and the mobile CTA bar; after the date it shows "Early Free Access শেষ হয়েছে" and hides every element marked `data-join`.
 
 `index.html` contains one `.seat-status` element with `data-seats-taken="[Y]"`. The entire count and progress bar stay hidden while this value is `[Y]` or empty. When the actual count is known, replace only that attribute value with an integer from `0` to `500`, e.g. `data-seats-taken="125"`. CSS derives both `125 / 500` and the 25% fill from that single attribute. No inline styles, duplicate count, manual percentage, or JavaScript are needed. Browsers without typed CSS `attr()` show the configured count without the progress graphic.
 
-## App screenshot follow-up
+## App screenshots
 
-Part E is deferred at the owner's request. The current HTML phone illustrations are still the supplied design demos, not real app captures. Original screenshots under `reference/screens/` stay local via `.gitignore`; cropping and replacement will be handled in the follow-up when all four captures are available.
+Real app captures live in `assets/img/screens/` (540 px wide WebP, status and navigation bars cropped). Originals stay local in `reference/screens/` (git-ignored). Home-page styles are in `assets/css/home.css`; shared styles in `assets/css/site.css`. `current.jpg` was not supplied, so there is no Current Affairs feature card.

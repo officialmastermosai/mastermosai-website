@@ -23,7 +23,7 @@ The site remains plain HTML/CSS with no build step, required JavaScript, or runt
 | account-deletion.html | 0 | 10 |
 | 404.html | 0 | 0 |
 
-Total: six ordinary occurrences (`[N]` five times, `[Y]` once), 34 legal confirmation occurrences covering 12 decisions. All five pages still have `noindex`, robots still disallows crawling, and all three legal pages retain “Draft pending legal review”. [PLACEHOLDERS.md](PLACEHOLDERS.md) lists every decision and its bilingual section locations.
+Total: one ordinary occurrence (`[Y]`), 34 legal confirmation occurrences covering 12 decisions.
 
 ## Intentional design/source changes
 
