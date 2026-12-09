@@ -41,6 +41,7 @@ for (const [file,source] of pages) {
     console.log(`${label}: design reference (excluded from site checks)`);
     continue;
   }
+  if (/ভিডিও\s*ক্লাস/.test(source)) errors.push(`${label}: "ভিডিও ক্লাস" is not a real feature; use "ভিডিও ব্যাখ্যা"`);
   const parsed = tags(source);
   const placeholders = [...source.matchAll(/\[(?!CONFIRM\b)[A-Z][A-Z0-9 _-]*\]/g)];
   const confirmations = [...source.matchAll(/\[CONFIRM(?:\s*:[^\]]*)?\]/g)];
