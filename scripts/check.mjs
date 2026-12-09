@@ -33,12 +33,17 @@ const ids = new Map();
 await collect(root);
 for (const [file,source] of pages) {
   const label = reportPath(file);
-  const parsed = tags(source);
-  const placeholders = [...source.matchAll(/\[[A-Z][A-Z0-9 _-]*\]/g)];
-  console.log(`${label}: ${placeholders.length} placeholder occurrence(s)${label.startsWith('reference/')?' (design reference)':''}`);
   // Keep immutable exports out of site checks: their inline styles and missing
   // design-tool runtime belong to the supplied specification, not the website.
-  if (label.startsWith('reference/')) continue;
+  if (label.startsWith('reference/')) {
+    console.log(`${label}: design reference (excluded from site checks)`);
+    continue;
+  }
+  const parsed = tags(source);
+  const placeholders = [...source.matchAll(/\[[A-Z][A-Z0-9 _-]*\]/g)];
+  const placeholderNames = [...new Set(placeholders.map(match=>match[0]))];
+  const placeholderSummary = placeholderNames.length?` (${placeholderNames.join(', ')})`:'';
+  console.log(`${label}: ${placeholders.length} placeholder occurrence(s)${placeholderSummary}`);
   const pageIds = new Set();
   for (const {attrs} of parsed) if (attrs.id) {
     if (pageIds.has(attrs.id)) errors.push(`${label}: duplicate id "${attrs.id}"`);
@@ -52,9 +57,13 @@ for (const [file,source] of pages) {
   for (const {tag,attrs} of parsed) {
     if ('style' in attrs) errors.push(`${label}: inline style on <${tag}>`);
     if (tag==='img' && !('alt' in attrs)) errors.push(`${label}: <img> without alt`);
+    if (tag==='a' && /^https?:\/\/t\.me(?:\/|$)/i.test(attrs.href??'')) {
+      const rel = new Set((attrs.rel??'').toLowerCase().split(/\s+/));
+      if (attrs.target!=='_blank' || !rel.has('noopener') || !rel.has('noreferrer')) errors.push(`${label}: Telegram link must use target="_blank" and rel="noopener noreferrer"`);
+    }
   }
   if (launch) {
-    if (placeholders.length || parsed.some(x=>'data-placeholder' in x.attrs || /\bis-placeholder\b/.test(x.attrs.class??''))) errors.push(`${label}: unresolved placeholders`);
+    if (placeholders.length || parsed.some(x=>'data-placeholder' in x.attrs || /\bis-placeholder\b/.test(x.attrs.class??''))) errors.push(`${label}: unresolved placeholders${placeholderSummary}`);
     if (parsed.some(x=>x.tag==='meta' && /^(robots|googlebot|bingbot)$/i.test(x.attrs.name??'') && /\b(noindex|none)\b/i.test(x.attrs.content??''))) errors.push(`${label}: noindex meta remains`);
     if (/DRAFT\s*[-–—]/i.test(source)) errors.push(`${label}: legal draft banner remains`);
   }
