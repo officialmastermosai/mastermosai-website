@@ -15,6 +15,8 @@ The regular check validates every site HTML file, including nested pages. The or
 
 Google Fonts supplies Hind Siliguri 400–700 and Noto Serif Bengali 700 with `display=swap` and system fallbacks. This sends font requests to Google; the draft privacy page identifies that integration. Self-hosting the fonts is a later option.
 
+The Bengali-first privacy, terms and account-deletion pages include English below and native language anchors. They are versioned Draft 1.0, dated 9 December 2026, and await legal review. The owner's latest facts override the older `reference/legal/` drafts; see `reference/legal/WEBSITE_SOURCE_NOTES.md`. Effective date, deletion timing, retention and other unresolved decisions are visible `[CONFIRM: …]` markers listed in PLACEHOLDERS.md.
+
 ## Releases
 
 ```sh

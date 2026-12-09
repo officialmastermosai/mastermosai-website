@@ -525,3 +525,20 @@ details[open] > summary::after { content: '−'; }
   .seat-track { display: block; }
   .seat-fill { width: clamp(0%, calc(var(--seats-taken) / 500 * 100%), 100%); }
 }
+
+/* Bengali first; both languages remain readable with native anchor navigation. */
+.legal-document { width: 100%; align-items: stretch; }
+.legal-document section { width: 100%; min-width: 0; }
+.legal-document > section { border-top: var(--size-1) solid var(--border); padding-top: var(--size-24); }
+.legal-document section section { margin-top: var(--size-28); }
+.legal-document h3 { margin-bottom: var(--size-10); }
+.legal-document p + p, .legal-document ul + p { margin-top: var(--size-12); }
+.legal-document p, .legal-document li { max-width: 75ch; overflow-wrap: anywhere; }
+.legal-document li + li { margin-top: var(--size-8); }
+.legal-document ul { padding-left: var(--size-24); margin-block: var(--size-12); }
+.legal-document a { display: inline-flex; align-items: center; max-width: 100%; overflow-wrap: anywhere; }
+.legal-document code { font-size: var(--size-14); overflow-wrap: anywhere; }
+.legal-meta { color: var(--muted); font-size: var(--size-14); }
+.legal-languages { display: flex; flex-wrap: wrap; gap: var(--size-12); }
+.legal-languages a { min-height: var(--size-48); padding: var(--size-8) var(--size-16); border: var(--size-1) solid var(--navy); border-radius: var(--size-12); }
+.confirm { background: var(--yellow); color: var(--navy); padding-inline: var(--size-4); box-decoration-break: clone; -webkit-box-decoration-break: clone; overflow-wrap: anywhere; }
