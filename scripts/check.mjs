@@ -56,6 +56,22 @@ for (const [file,source] of pages) {
     pageIds.add(attrs.id);
   }
   ids.set(file,pageIds);
+  if (['privacy.html','terms.html','account-deletion.html'].includes(label)) {
+    // App/Play-linked legal pages: no open decisions, both languages, working switch.
+    if (confirmations.length) errors.push(`${label}: [CONFIRM] markers are not allowed on legal pages`);
+    if (!/সংস্করণ ১\.০ \(বিটা\) · কার্যকর: ৯ ডিসেম্বর ২০২৬/.test(source)) errors.push(`${label}: missing Bengali version line with effective date`);
+    if (!/Version 1\.0 \(beta\) · Effective: 9 December 2026/.test(source)) errors.push(`${label}: missing English version line with effective date`);
+    if (!/সর্বশেষ আপডেট:/.test(source) || !/Last updated:/.test(source)) errors.push(`${label}: missing last-updated line`);
+    if (/Draft pending|draft-banner|খসড়া/.test(source)) errors.push(`${label}: draft wording remains`);
+    const blocks = parsed.filter(x=>x.tag==='div' && /lang-block/.test(x.attrs.class??''));
+    for (const language of ['bn','en']) if (!blocks.some(x=>x.attrs.lang===language && new RegExp('\\blang-'+language+'\\b').test(x.attrs.class))) errors.push(`${label}: missing ${language} language block`);
+    if (blocks.length!==2) errors.push(`${label}: expected exactly two language blocks, found ${blocks.length}`);
+    for (const anchor of ['bn','en']) if (!parsed.some(x=>x.attrs.id===anchor)) errors.push(`${label}: missing #${anchor} anchor`);
+    const sw = parsed.filter(x=>x.tag==='a' && ['#bn','#en'].includes(x.attrs.href) && /ls-(bn|en)/.test(x.attrs.class??''));
+    if (sw.length!==2) errors.push(`${label}: language switch (#bn and #en buttons) missing`);
+    const secIds = x => parsed.filter(p=>p.tag==='section' && p.attrs.id?.includes('-'+x+'-')).length;
+    if (secIds('bn')!==secIds('en') || !secIds('bn')) errors.push(`${label}: Bengali and English section counts differ`);
+  }
   const h1Count = parsed.filter(x=>x.tag==='h1').length;
   if (h1Count!==1) errors.push(`${label}: expected exactly one <h1>, found ${h1Count}`);
   if (!parsed.some(x=>x.tag==='html' && x.attrs.lang==='bn')) errors.push(`${label}: missing lang="bn"`);

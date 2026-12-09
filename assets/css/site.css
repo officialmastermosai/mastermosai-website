@@ -257,3 +257,61 @@ a:active { transform: scale(.98); }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   html { scroll-behavior: auto; }
 }
+
+/* ---- Legal pages (privacy, terms, account deletion): Android in-app-browser friendly ---- */
+.lang-anchor { position: absolute; top: 0; left: 0; width: 0; height: 0; }
+.legal-page .t-en, .legal-page .lang-en { display: none; }
+#en:target ~ * .t-bn, #en:target ~ * .lang-bn { display: none; }
+#en:target ~ * .t-en { display: inline; }
+#en:target ~ * .lang-en { display: block; }
+@supports selector(:has(*)) {
+  .legal-page:has(.lang-en :target) .t-bn, .legal-page:has(.lang-en :target) .lang-bn { display: none; }
+  .legal-page:has(.lang-en :target) .t-en { display: inline; }
+  .legal-page:has(.lang-en :target) .lang-en { display: block; }
+}
+@supports not selector(:has(*)) { .legal-page .lang-en { display: block; } .legal-page .t-en { display: inline; } }
+.legal-header { background: var(--cream); border-bottom: 1px solid var(--tone-224-195-106-_5); }
+.legal-header-inner { display: flex; align-items: center; gap: 12px; min-height: 64px; padding-block: 8px; }
+.legal-brand { gap: 0; min-height: 44px; }
+.legal-header h1 { flex: 1; min-width: 0; font-size: 19px; line-height: 1.35; }
+.legal-back { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.legal-page .legal-main { padding-block: 16px 40px; }
+.legal-page .legal-card { padding: 16px; border-radius: 16px; gap: 20px; }
+.legal-page .legal-document { font-size: 16px; line-height: 1.7; }
+.lang-switch { display: flex; gap: 0; margin-bottom: 16px; border: 1px solid var(--navy); border-radius: 26px; overflow: hidden; }
+.lang-switch a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 48px; font-weight: 700; text-decoration: none; }
+.lang-switch .ls-bn { background: var(--navy); color: var(--card); }
+.lang-switch .ls-en { background: transparent; color: var(--navy); }
+#en:target ~ * .lang-switch .ls-bn { background: transparent; color: var(--navy); }
+#en:target ~ * .lang-switch .ls-en { background: var(--navy); color: var(--card); }
+@supports selector(:has(*)) {
+  .legal-page:has(.lang-en :target) .ls-bn { background: transparent; color: var(--navy); }
+  .legal-page:has(.lang-en :target) .ls-en { background: var(--navy); color: var(--card); }
+}
+.lang-block { display: flex; flex-direction: column; gap: 20px; width: 100%; }
+.legal-version { padding: 10px 14px; border: 1px solid var(--gold-line); border-radius: 12px; background: var(--cream); font-weight: 600; font-size: 16px; line-height: 1.6; }
+.legal-meta { margin-top: -8px; }
+.toc { padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--cream); }
+.toc-title { font-weight: 700; margin-bottom: 4px; }
+.toc ol { margin: 0; padding-left: 24px; }
+.toc a { display: flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.legal-sec { padding-top: 20px; border-top: 1px solid var(--border); scroll-margin-top: 16px; }
+.legal-sec h2 { margin-bottom: 8px; font: 700 20px/1.45 var(--font-body); }
+.legal-sec ol, .legal-sec ul { padding-left: 24px; margin-block: 8px; }
+.legal-sec li + li { margin-top: 8px; }
+.legal-sec p + p { margin-top: 12px; }
+.legal-sec a { display: inline; min-height: 0; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.legal-sec code { font-size: 15px; overflow-wrap: anywhere; }
+@media (min-width: 768px) {
+  .legal-header-inner { gap: 16px; }
+  .legal-header h1 { font-size: 24px; }
+  .legal-page .legal-main { max-width: 860px; padding-block: 24px 56px; }
+  .legal-page .legal-card { padding: 28px; }
+  .lang-switch { max-width: 320px; }
+}
+@media print {
+  .site-footer, .lang-switch, .legal-back, .skip-link, .toc { display: none !important; }
+  .legal-card { border: 0; padding: 0; }
+  .legal-page .legal-main { max-width: none; }
+  a { text-decoration: underline; }
+}

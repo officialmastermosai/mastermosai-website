@@ -23,7 +23,7 @@ The site remains plain HTML/CSS with no build step, required JavaScript, or runt
 | account-deletion.html | 0 | 10 |
 | 404.html | 0 | 0 |
 
-Total: one ordinary occurrence (`[Y]`), 34 legal confirmation occurrences covering 12 decisions.
+Total: one ordinary occurrence (`[Y]`) and no legal `[CONFIRM]` markers.
 
 ## Intentional design/source changes
 

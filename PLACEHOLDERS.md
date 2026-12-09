@@ -8,35 +8,37 @@ Free access for everyone runs until 15 January 2027 23:59 IST or until 500 seats
 | --- | --- | --- |
 | `[Y]` | `index.html`: single `data-seats-taken` attribute | Actual seats taken, 0–500. Count and bar are hidden while unknown; configure only this attribute as described in README. |
 
-## Legal confirmations
+## Legal pages
 
-All three legal pages are **Draft pending legal review**, version Draft 1.0, last updated 9 December 2026. Their effective date is intentionally unconfirmed. Both language versions remain visible; anchors switch the reading position without JavaScript.
+`privacy.html`, `terms.html` and `account-deletion.html` have no open `[CONFIRM]` items. All 12 former decisions were resolved by the owner on 9 December 2026 and are written into the pages in both languages (version 1.0 beta, effective 9 December 2026):
 
-| Exact visible marker | Location |
+| Decision | Resolved as |
 | --- | --- |
-| `[CONFIRM: effective date of the reviewed legal pages]` | [account-deletion.html#deletion-bn-identity](account-deletion.html#deletion-bn-identity), [account-deletion.html#deletion-en-identity](account-deletion.html#deletion-en-identity), [privacy.html#privacy-bn-who](privacy.html#privacy-bn-who), [privacy.html#privacy-en-who](privacy.html#privacy-en-who), [terms.html#terms-bn-identity](terms.html#terms-bn-identity), [terms.html#terms-en-identity](terms.html#terms-en-identity) |
-| `[CONFIRM: where users find their support ID]` | [account-deletion.html#deletion-bn-email](account-deletion.html#deletion-bn-email), [account-deletion.html#deletion-en-email](account-deletion.html#deletion-en-email) |
-| `[CONFIRM: account deletion completion time]` | [account-deletion.html#deletion-bn-email](account-deletion.html#deletion-bn-email), [account-deletion.html#deletion-en-email](account-deletion.html#deletion-en-email), [privacy.html#privacy-bn-retention](privacy.html#privacy-bn-retention), [privacy.html#privacy-en-retention](privacy.html#privacy-en-retention) |
-| `[CONFIRM: server-side device and session record deletion scope]` | [account-deletion.html#deletion-bn-deleted](account-deletion.html#deletion-bn-deleted), [account-deletion.html#deletion-en-deleted](account-deletion.html#deletion-en-deleted), [privacy.html#privacy-bn-retention](privacy.html#privacy-bn-retention), [privacy.html#privacy-en-retention](privacy.html#privacy-en-retention) |
-| `[CONFIRM: retention periods for platform logs, support mailbox, de-identified FAQs, admin audit logs and backups]` | [account-deletion.html#deletion-bn-exceptions](account-deletion.html#deletion-bn-exceptions), [account-deletion.html#deletion-en-exceptions](account-deletion.html#deletion-en-exceptions), [privacy.html#privacy-bn-retention](privacy.html#privacy-bn-retention), [privacy.html#privacy-en-retention](privacy.html#privacy-en-retention) |
-| `[CONFIRM: current processing regions and international data transfers]` | [privacy.html#privacy-bn-processors](privacy.html#privacy-bn-processors), [privacy.html#privacy-en-processors](privacy.html#privacy-en-processors) |
-| `[CONFIRM: consent withdrawal and rights-request process and response time]` | [privacy.html#privacy-bn-rights](privacy.html#privacy-bn-rights), [privacy.html#privacy-en-rights](privacy.html#privacy-en-rights) |
-| `[CONFIRM: incident response and user breach-notification procedure]` | [privacy.html#privacy-bn-security](privacy.html#privacy-bn-security), [privacy.html#privacy-en-security](privacy.html#privacy-en-security) |
-| `[CONFIRM: pricing or access after the free period]` | [terms.html#terms-bn-early](terms.html#terms-bn-early), [terms.html#terms-en-early](terms.html#terms-en-early) |
-| `[CONFIRM: copyright ownership and personal-use licence scope]` | [terms.html#terms-bn-content](terms.html#terms-bn-content), [terms.html#terms-en-content](terms.html#terms-en-content) |
-| `[CONFIRM: liability limit and mandatory statutory exceptions]` | [terms.html#terms-bn-liability](terms.html#terms-bn-liability), [terms.html#terms-en-liability](terms.html#terms-en-liability) |
-| `[CONFIRM: governing law and competent courts]` | [terms.html#terms-bn-law](terms.html#terms-bn-law), [terms.html#terms-en-law](terms.html#terms-en-law) |
+| Effective date | 9 December 2026, version 1.0 (beta) |
+| Support ID | App Profile page, "আপনার ID" (MA-XXXXXXXX) with a "কপি" button |
+| Account deletion time | Completed within 30 days of the request at most |
+| Device and session records | Deleted with the account, except what law or security/fraud prevention requires |
+| Retention | Nothing kept longer than needed; platform logs follow the service providers' own retention |
+| Processing regions | Supabase, Cloudflare and Google may process data on servers outside India |
+| Rights and consent withdrawal | Email contact.mastermosai@gmail.com from the registered email; reply within 30 days |
+| Breach | Users notified as the law requires; CERT-In informed within 6 hours where required |
+| After the free period | Announced in the app and on the site before it ends; no charge for Early Free Access |
+| Content licence | SG SOFTLAB and licensors own it; personal, non-commercial, non-transferable licence |
+| Liability | Limited to the extent the law allows; mandatory exceptions remain |
+| Governing law | Indian law; courts at Kolkata, West Bengal |
+
+`scripts/check.mjs` fails if any `[CONFIRM]` or draft wording returns to these pages, or if a page lacks its version line, effective date, both language blocks, the `#bn`/`#en` anchors or the language switch.
 
 ## Counts
 
 | Site page | Ordinary placeholders | CONFIRM occurrences |
 | --- | ---: | ---: |
 | `404.html` | 0 | 0 |
-| `account-deletion.html` | 0 | 10 |
+| `account-deletion.html` | 0 | 0 |
 | `index.html` | 1 | 0 |
-| `privacy.html` | 0 | 14 |
-| `terms.html` | 0 | 10 |
+| `privacy.html` | 0 | 0 |
+| `terms.html` | 0 | 0 |
 
-Total: **1 ordinary placeholder occurrence** and **34 CONFIRM occurrences (12 distinct decisions)**. Source exports, source legal drafts and ignored screenshot originals are not launch inputs.
+Total: **1 ordinary placeholder occurrence** (`[Y]`) and **0 CONFIRM occurrences**. Source exports, source legal drafts and ignored screenshot originals are not launch inputs.
 
-Keep `noindex` and `robots.txt` Disallow until launch. Resolve the markers, review all legal text, remove draft banners only after review, then pass `npm run check:launch`. The terms must explain how free access ends and how the day limit and deadline interact; no paid continuation or automatic renewal has been promised.
+Keep `noindex` and `robots.txt` Disallow until launch; the legal pages need owner/legal sign-off before launch, then pass `npm run check:launch`.

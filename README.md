@@ -17,7 +17,7 @@ Checks cover image alt text and dimensions, internal anchors/files and image sou
 
 Google Fonts supplies Hind Siliguri 400–700 and Noto Serif Bengali 700 with `display=swap` and system fallbacks. This sends font requests to Google; the draft privacy page identifies that integration. Self-hosting the fonts is a later option.
 
-The Bengali-first privacy, terms and account-deletion pages include English below and native language anchors. They are versioned Draft 1.0, dated 9 December 2026, and await legal review. The owner's latest facts override the older `reference/legal/` drafts; see `reference/legal/WEBSITE_SOURCE_NOTES.md`. Effective date, deletion timing, retention and other unresolved decisions are visible `[CONFIRM: …]` markers listed in PLACEHOLDERS.md.
+The privacy, terms and account-deletion pages open in Bengali; add `#en` for English (`#bn` for Bengali). Language switching is pure CSS (`:target`), with a two-button switch at the top of each page. They are version 1.0 (beta), effective and last updated 9 December 2026, and have no open `[CONFIRM]` items (see PLACEHOLDERS.md). The page generator is not part of the site: edit the HTML directly, keeping both language blocks in the same section order.
 
 ## Releases
 
@@ -34,7 +34,7 @@ In the repository, choose **Settings > Pages > Deploy from branch > main > / (ro
 
 ## Launch checklist
 
-- Resolve every item in [PLACEHOLDERS.md](PLACEHOLDERS.md), including legal review, effective date, `[Y]` and all CONFIRM decisions.
+- Resolve every item in [PLACEHOLDERS.md](PLACEHOLDERS.md), including legal sign-off and `[Y]`.
 - Set the real seat count as documented below; keep it hidden while unknown.
 - Remove every `noindex` meta tag and the `Disallow: /` line in `robots.txt`; remove the legal draft banners after approval.
 - Run `npm run check:launch` successfully.
