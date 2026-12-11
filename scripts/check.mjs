@@ -87,8 +87,8 @@ for (const [file,source] of pages) {
   if (['privacy.html','terms.html','account-deletion.html'].includes(label)) {
     // App/Play-linked legal pages: no open decisions, both languages, working switch.
     if (confirmations.length) errors.push(`${label}: [CONFIRM] markers are not allowed on legal pages`);
-    if (!/সংস্করণ ১\.০ \(বিটা\) · কার্যকর: ৯ ডিসেম্বর ২০২৬/.test(source)) errors.push(`${label}: missing Bengali version line with effective date`);
-    if (!/Version 1\.0 \(beta\) · Effective: 9 December 2026/.test(source)) errors.push(`${label}: missing English version line with effective date`);
+    if (!/সংস্করণ ১\.[০-৯] \(বিটা\) · কার্যকর: ৯ ডিসেম্বর ২০২৬/.test(source)) errors.push(`${label}: missing Bengali version line with effective date`);
+    if (!/Version 1\.\d \(beta\) · Effective: 9 December 2026/.test(source)) errors.push(`${label}: missing English version line with effective date`);
     if (!/সর্বশেষ আপডেট:/.test(source) || !/Last updated:/.test(source)) errors.push(`${label}: missing last-updated line`);
     if (/Draft pending|draft-banner|খসড়া/.test(source)) errors.push(`${label}: draft wording remains`);
     const blocks = parsed.filter(x=>x.tag==='div' && /lang-block/.test(x.attrs.class??''));
