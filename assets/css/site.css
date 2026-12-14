@@ -232,6 +232,10 @@ a:active { transform: scale(.98); }
 .brand-icon { display: inline-flex; flex: none; width: var(--size-36); height: var(--size-36); }
 .brand-icon img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: var(--size-10); }
 .footer-brand { color: var(--card); }
+/* Shared countdowns use the same Bengali-first anchor language switch. */
+.cd-ended [data-join], .cd-ended [data-live] { display: none !important; }
+[data-countdown] { font-variant-numeric: tabular-nums; animation: none; transition: none; }
+
 /* Bengali first; both languages remain readable with native anchor navigation. */
 .legal-document { width: 100%; align-items: stretch; }
 .legal-document section { width: 100%; min-width: 0; }
@@ -260,7 +264,7 @@ a:active { transform: scale(.98); }
 
 /* ---- Legal pages (privacy, terms, account deletion): Android in-app-browser friendly ---- */
 .lang-anchor { position: absolute; top: 0; left: 0; width: 0; height: 0; }
-.legal-page .t-en, .legal-page .lang-en { display: none; }
+.page .t-en, .legal-page .lang-en { display: none; }
 #en:target ~ * .t-bn, #en:target ~ * .lang-bn { display: none; }
 #en:target ~ * .t-en { display: inline; }
 #en:target ~ * .lang-en { display: block; }
