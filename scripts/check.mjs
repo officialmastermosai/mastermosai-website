@@ -2,6 +2,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkCountdown } from './check-countdown.mjs';
+import { catalog, renderFeatures, startMarker, endMarker } from './render-features.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const launch = process.argv.includes('--launch');
@@ -33,6 +35,53 @@ function tags(source) {
     return {tag:match[1].toLowerCase(),attrs};
   });
 }
+
+const bengaliDigits = '০১২৩৪৫৬৭৮৯';
+const asciiDigits = value => value.replace(/[০-৯]/g,digit=>bengaliDigits.indexOf(digit));
+const months = {
+  en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+  bn: ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর']
+};
+function policyDate(value,language) {
+  const match = /^(\d{1,2}) ([^\s]+) (\d{4})$/.exec(asciiDigits(value.trim()));
+  if (!match) return null;
+  const day = Number(match[1]), month = months[language].indexOf(match[2])+1, year = Number(match[3]);
+  const iso = `${match[3]}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  const date = new Date(iso+'T00:00:00Z');
+  return month && !Number.isNaN(date.getTime()) && date.toISOString().slice(0,10)===iso ? iso : null;
+}
+function checkLegalMetadata(source,label) {
+  const dates = [], versions = [];
+  for (const language of ['bn','en']) {
+    const block = [...source.matchAll(/<div\b([^>]*)>([\s\S]*?)<\/div>/gi)].find(match=> {
+      const {attrs} = tags(`<div${match[1]}>`)[0];
+      return attrs.lang===language && /\blang-block\b/.test(attrs.class??'');
+    })?.[2]??'';
+    const versionLine = block.match(/<p\b[^>]*class="legal-version"[^>]*>([^<]+)<\/p>/)?.[1]??'';
+    const line = language==='bn'
+      ? /^সংস্করণ (১\.[০-৯]) \(বিটা\) · কার্যকর: (.+?) ·/.exec(versionLine)
+      : /^Version (1\.\d) \(beta\) · Effective: (.+?) ·/.exec(versionLine);
+    const effective = line && policyDate(line[2],language);
+    if (!effective) errors.push(`${label}: missing or invalid ${language} version line with effective date`);
+    else dates.push(effective);
+    if (line) versions.push(asciiDigits(line[1]));
+
+    const bodyDates = [...block.matchAll(language==='bn'
+      ? /কার্যকর তারিখ: ([^<(]+?)\s*\(সংস্করণ ([০-৯.]+), বিটা\)/g
+      : /Effective date: ([^<(]+?)\s*\(version ([\d.]+), beta\)/g)];
+    if (!bodyDates.length || bodyDates.some(match=>!effective || policyDate(match[1],language)!==effective)) errors.push(`${label}: ${language} body effective date disagrees with version line or is missing`);
+
+    const times = [...block.matchAll(/<time\b([^>]*)>([^<]*)<\/time>/gi)];
+    if (!times.length || times.some(match=> {
+      const {attrs} = tags(`<time${match[1]}>`)[0];
+      return !effective || attrs.datetime!==effective || policyDate(match[2],language)!==effective;
+    })) errors.push(`${label}: ${language} machine-readable and displayed dates must match the effective date`);
+  }
+  if (dates.length===2 && dates[0]!==dates[1]) errors.push(`${label}: Bengali and English effective dates disagree`);
+  // Include version references in the body, title and any footer/changelog.
+  const references = [...source.matchAll(/(?:\bversion\s+|\bv(?=\d)|সংস্করণ\s+)([\d০-৯]+(?:\.[\d০-৯]+)+)/gi)];
+  if (versions.length!==2 || versions[0]!==versions[1] || references.some(match=>asciiDigits(match[1])!==versions[0])) errors.push(`${label}: version labels disagree`);
+}
 const ids = new Map();
 await collect(root);
 for (const [file,source] of pages) {
@@ -45,8 +94,29 @@ for (const [file,source] of pages) {
   }
   if (/ভিডিও\s*ক্লাস/.test(source)) errors.push(`${label}: "ভিডিও ক্লাস" is not a real feature; use "ভিডিও ব্যাখ্যা"`);
   const parsed = tags(source);
+  for (const {attrs} of parsed.filter(tag=>'data-countdown' in tag.attrs)) {
+    if (!['bn','en'].includes(attrs.lang) || attrs.role!=='timer' || !attrs['aria-label']?.trim() || 'aria-live' in attrs) errors.push(`${label}: countdown requires bn/en language, timer role and accessible label without aria-live`);
+  }
   if (PRIVATE_REPO.test(source)) errors.push(`${label}: links to or mentions the private repo officialmastermosai/mastermosai-app`);
   if (label==='index.html') {
+    const cards = parsed.filter(x=>x.tag==='article' && 'data-feature' in x.attrs);
+    if (cards.length!==8 || new Set(cards.map(x=>x.attrs['data-feature'])).size!==8 || catalog.features.length!==8) errors.push(`${label}: expected exactly 8 unique feature cards`);
+    const generated = source.slice(source.indexOf(startMarker)+startMarker.length, source.indexOf(endMarker)).trim();
+    if (!source.includes(startMarker) || !source.includes(endMarker) || generated!==renderFeatures().trim()) errors.push(`${label}: feature cards differ from the single catalog; run npm run render:features`);
+    const slots = parsed.filter(x=>'data-countdown-slot' in x.attrs);
+    const timers = parsed.filter(x=>'data-countdown' in x.attrs);
+    if (slots.length!==2 || ['banner','access'].some(slot=>slots.filter(x=>x.attrs['data-countdown-slot']===slot).length!==1) || timers.length!==4 || ['bn','en'].some(lang=>timers.filter(x=>x.attrs.lang===lang).length!==2)) errors.push(`${label}: countdown must appear exactly twice, with a bn/en pair in the banner and access card`);
+    if (!source.includes('মাস্টার দা') || /মাস্টারদা/.test(source)) errors.push(`${label}: assistant name must be written মাস্টার দা with a space`);
+    if (/\bAI\b/i.test(source)) errors.push(`${label}: do not use the word AI for the assistant`);
+    for (const feature of catalog.features) {
+      if (feature.screens.length!==1) errors.push(`${label}: ${feature.id} must have exactly one active phone screen`);
+      for (const id of feature.screens) if (!catalog.screens.some(screen=>screen.id===id)) errors.push(`${label}: unknown screen ${id}`);
+      if (feature.id==='assistant' && ['bn','en'].some(lang=>!feature[lang].title.includes('মাস্টার দা') || /মাস্টারদা|\bAI\b/i.test(feature[lang].text))) errors.push(`${label}: invalid assistant wording in catalog`);
+    }
+    const featureMarkup = tags(generated);
+    const frames = featureMarkup.filter(x=>x.tag==='div' && /\bfeature-phone\b/.test(x.attrs.class??''));
+    const slides = featureMarkup.filter(x=>x.tag==='div' && /\bstory-slide\b/.test(x.attrs.class??''));
+    if (frames.length!==9 || frames.filter(x=>/\bstory-phone\b/.test(x.attrs.class??'')).length!==1 || slides.length!==8 || /\bfeature-pair\b/.test(generated)) errors.push(`${label}: expected one shared story phone and one inline phone per card`);
     const btn=parsed.find(x=>x.attrs.id==='apk-download');
     const ver=/^(\d+\.\d+\.\d+\S*)\s/.exec(source.match(/<span[^>]*id="release-version"[^>]*>([^<]+)</)?.[1]??'')?.[1];
     const file=source.match(/<code[^>]*id="release-file"[^>]*>([^<]+)</)?.[1];
@@ -87,8 +157,7 @@ for (const [file,source] of pages) {
   if (['privacy.html','terms.html','account-deletion.html'].includes(label)) {
     // App/Play-linked legal pages: no open decisions, both languages, working switch.
     if (confirmations.length) errors.push(`${label}: [CONFIRM] markers are not allowed on legal pages`);
-    if (!/সংস্করণ ১\.[০-৯] \(বিটা\) · কার্যকর: ৯ ডিসেম্বর ২০২৬/.test(source)) errors.push(`${label}: missing Bengali version line with effective date`);
-    if (!/Version 1\.\d \(beta\) · Effective: 9 December 2026/.test(source)) errors.push(`${label}: missing English version line with effective date`);
+    checkLegalMetadata(source,label);
     if (!/সর্বশেষ আপডেট:/.test(source) || !/Last updated:/.test(source)) errors.push(`${label}: missing last-updated line`);
     if (/Draft pending|draft-banner|খসড়া/.test(source)) errors.push(`${label}: draft wording remains`);
     const blocks = parsed.filter(x=>x.tag==='div' && /lang-block/.test(x.attrs.class??''));
@@ -135,6 +204,39 @@ for (const [file,source] of pages) {
   }
 }
 
+function webpDimensions(buffer) {
+  for (let offset=12;offset+8<=buffer.length;) {
+    const chunk=buffer.toString('ascii',offset,offset+4), size=buffer.readUInt32LE(offset+4), data=offset+8;
+    if (data+size>buffer.length) return null;
+    if (chunk==='VP8X' && size>=10) return [buffer.readUIntLE(data+4,3)+1,buffer.readUIntLE(data+7,3)+1];
+    if (chunk==='VP8L' && size>=5 && buffer[data]===0x2f) { const bits=buffer.readUInt32LE(data+1);return [(bits&0x3fff)+1,((bits>>>14)&0x3fff)+1]; }
+    if (chunk==='VP8 ' && size>=10 && buffer.toString('hex',data+3,data+6)==='9d012a') return [buffer.readUInt16LE(data+6)&0x3fff,buffer.readUInt16LE(data+8)&0x3fff];
+    offset=data+size+(size%2);
+  }
+  return null;
+}
+if (catalog.screens.length!==8 || new Set(catalog.screens.map(screen=>screen.file)).size!==8) errors.push('Screen catalog must contain 8 unique files');
+for (const screen of catalog.screens) {
+  if (!/^0[1-8]-[a-z]+\.webp$/.test(screen.file)) errors.push(`Invalid screen file: ${screen.file}`);
+  try {
+    const file = path.join(root,'assets/screens',screen.file);
+    const buffer = await fs.readFile(file);
+    if (buffer.toString('ascii',0,4)!=='RIFF' || buffer.toString('ascii',8,12)!=='WEBP') errors.push(`${screen.file}: must be WebP`);
+    const dimensions=webpDimensions(buffer);
+    if (!dimensions || dimensions[0]!==screen.width || dimensions[1]!==screen.height) errors.push(`${screen.file}: image dimensions must match the ${screen.width}x${screen.height} phone slot`);
+    if (buffer.length>150*1024) errors.push(`${screen.file}: screenshot exceeds documented 150 KB budget`);
+  } catch { errors.push(`Missing screen file: ${screen.file}`); }
+  if (!/[\u0980-\u09ff]/.test(screen.alt)) errors.push(`${screen.file}: Bengali alt text required`);
+}
+async function checkImageSizes(directory) {
+  for (const entry of await fs.readdir(directory,{withFileTypes:true})) {
+    const file = path.join(directory,entry.name);
+    if (entry.isDirectory()) await checkImageSizes(file);
+    else if (/\.(?:webp|png|jpe?g|gif|svg|ico)$/i.test(entry.name) && (await fs.stat(file)).size>200*1024) errors.push(`${reportPath(file)}: image exceeds 200 KB`);
+  }
+}
+await checkImageSizes(path.join(root,'assets'));
+
 async function checkReference(file,value,attribute) {
   if (!value || /^(?:[a-z][\w+.-]*:|\/\/)/i.test(value)) return;
   const label = reportPath(file);
@@ -163,6 +265,10 @@ for (const [file,source] of pages) {
     if (tag==='meta' && ['og:image','twitter:image'].includes(attrs.property??attrs.name)) await checkReference(file,attrs.content??'','social image');
   }
 }
+try {
+  const count=checkCountdown(await fs.readFile(path.join(root,'assets/js/countdown.js'),'utf8'));
+  console.log(`Countdown: ${count} bilingual timing cases passed (days/hours/minutes, thresholds, plurals and expiry).`);
+} catch (error) { errors.push(`Countdown check failed: ${error.message}`); }
 for (const doc of ['README.md','TESTING.md','PLACEHOLDERS.md']) {
   const text=await fs.readFile(path.join(root,doc),'utf8').catch(()=> '');
   if (PRIVATE_REPO.test(text)) errors.push(`${doc}: mentions the private repo officialmastermosai/mastermosai-app`);

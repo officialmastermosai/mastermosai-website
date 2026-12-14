@@ -1,6 +1,8 @@
 {
   "scripts": {
     "check": "node scripts/check.mjs",
-    "check:launch": "node scripts/check.mjs --launch"
+    "check:launch": "node scripts/check.mjs --launch",
+    "render:features": "node scripts/render-features.mjs",
+    "check:layout": "node scripts/check-layout.mjs"
   }
 }

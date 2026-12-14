@@ -1,0 +1,192 @@
+{
+  "screens": [
+    {
+      "id": "home",
+      "file": "01-home.webp",
+      "width": 1080,
+      "height": 2340,
+      "alt": "অ্যাপের হোম পাতা: আজকের পড়া, পরীক্ষা পর্যন্ত বাকি দিন ও বিষয়ের তালিকা"
+    },
+    {
+      "id": "subjects",
+      "file": "02-subjects.webp",
+      "width": 1080,
+      "height": 2340,
+      "alt": "বিষয়ের পাতা: ভিডিও পর্বে ফিরে যাওয়ার বোতাম, অগ্রগতি ও অধ্যায়ের তালিকা"
+    },
+    {
+      "id": "mocks",
+      "file": "03-mocks.webp",
+      "width": 1080,
+      "height": 2340,
+      "alt": "মক টেস্টের পাতা: ফুল মক, প্রশ্ন ও সময়, নম্বরের নিয়ম ও রিভিউ"
+    },
+    {
+      "id": "practice",
+      "file": "04-practice.webp",
+      "width": 1080,
+      "height": 2340,
+      "alt": "ভুলের খাতা: ভুল হওয়া প্রশ্ন, অনুশীলন ও আবার করার বোতাম"
+    },
+    {
+      "id": "weak",
+      "file": "05-weak.webp",
+      "width": 1080,
+      "height": 2340,
+      "alt": "দুর্বল উপ-অধ্যায় বিচারব্যবস্থার রিভিশন কার্ড",
+      "focus": "center"
+    },
+    {
+      "id": "revision",
+      "file": "06-revision.webp",
+      "width": 1080,
+      "height": 2340,
+      "alt": "রিভিশন সেটের প্রশ্ন ও উত্তর বেছে নেওয়ার পাতা"
+    },
+    {
+      "id": "assistant",
+      "file": "07-assistant.webp",
+      "width": 1080,
+      "height": 2340,
+      "alt": "মাস্টার দা-এর কাছে অ্যাপের সাহায্য নিয়ে প্রশ্ন ও তৈরি উত্তরের স্ক্রিন"
+    },
+    {
+      "id": "reminder",
+      "file": "08-reminder.webp",
+      "width": 1080,
+      "height": 2340,
+      "alt": "আসল সেটিংসের ভাষা ও রিভিশন রিমাইন্ডারের সারি, নেভি পটভূমিতে",
+      "focus": "center"
+    }
+  ],
+  "features": [
+    {
+      "id": "video",
+      "screens": [
+        "subjects"
+      ],
+      "bn": {
+        "label": "দেখুন ও বুঝুন",
+        "title": "ধাপে ধাপে ভিডিও ব্যাখ্যা",
+        "text": "বিষয় → উপ-অধ্যায় → পর্ব; যেখানে থামলেন, সেখান থেকে আবার শুরু করুন। পর্বের সঙ্গে নোট পড়ুন, সেভ করুন আর শেয়ার করুন।"
+      },
+      "en": {
+        "label": "Watch and understand",
+        "title": "Video explanations, step by step",
+        "text": "Subject → sub-chapter → episode; resume where you stopped. Read the notes, save an episode and share it."
+      }
+    },
+    {
+      "id": "mocks",
+      "screens": [
+        "mocks"
+      ],
+      "bn": {
+        "label": "পরীক্ষার প্রস্তুতি",
+        "title": "মক দিন, লাইভ র‍্যাঙ্ক দেখুন",
+        "text": "ফুল, PYQ, বিষয়ভিত্তিক আর অধ্যায়ভিত্তিক মক: ১০০ প্রশ্ন, ৯০ মিনিট, +১ / −০.২৫ নম্বর। র‍্যাঙ্কযুক্ত মকে লাইভ র‍্যাঙ্ক দেখুন।"
+      },
+      "en": {
+        "label": "Prepare for the exam",
+        "title": "Mock tests with a live rank",
+        "text": "Full, PYQ, subject and chapter mocks: 100 questions, 90 minutes, +1 / −0.25 marks. Ranked mocks show a live rank."
+      }
+    },
+    {
+      "id": "practice",
+      "screens": [
+        "practice"
+      ],
+      "bn": {
+        "label": "নিজে অনুশীলন",
+        "title": "প্র্যাকটিস, PYQ ও ভুলের খাতা",
+        "text": "প্রশ্ন অনুশীলন করুন আর বিগত বছরের প্রশ্ন সমাধান করুন। ভুলের খাতা থেকে ভুল হওয়া প্রশ্নগুলো আবার দেখুন।"
+      },
+      "en": {
+        "label": "Practise at your pace",
+        "title": "Practice, PYQ and Mistake book",
+        "text": "Practise questions and work through previous years’ questions. Return to the questions you got wrong in your Mistake book."
+      }
+    },
+    {
+      "id": "weak",
+      "screens": [
+        "weak"
+      ],
+      "bn": {
+        "label": "দুর্বল জায়গায় নজর",
+        "title": "স্মার্ট রিভিশন",
+        "text": "কোনো উপ-অধ্যায়ে অন্তত ৩টি প্রশ্নের উত্তর দিয়ে ৮০%-এর কম সঠিক হলে অ্যাপ সেটিকে দুর্বল ধরে রিভিশন সেট বানায়। “সব রিভিশন করুন” বোতাম থেকে শুরু করুন।"
+      },
+      "en": {
+        "label": "Focus on weak areas",
+        "title": "Smart revision",
+        "text": "The app builds a revision set from weak sub-chapters: at least 3 questions answered with under 80% correct. Start with “Revise all” (সব রিভিশন করুন)."
+      }
+    },
+    {
+      "id": "revision",
+      "screens": [
+        "revision"
+      ],
+      "bn": {
+        "label": "ফিরে দেখা",
+        "title": "গতকালের ভুল, সময়মতো রিভিশন",
+        "text": "গতকালের ভুলগুলো আবার দেখুন। ভুল হওয়া প্রশ্ন ৩, ৭ ও ১৪ দিন পরে রিভিশনে ফিরে আসে।"
+      },
+      "en": {
+        "label": "Come back and revise",
+        "title": "Yesterday’s mistakes, spaced revision",
+        "text": "Review yesterday’s mistakes. Questions you got wrong return for revision after 3, 7 and 14 days."
+      }
+    },
+    {
+      "id": "tasks",
+      "screens": [
+        "home"
+      ],
+      "bn": {
+        "label": "আজ কী পড়বেন",
+        "title": "হোমেই আজকের কাজ",
+        "text": "হোমের “আজকের কাজ” দেখে পড়া শুরু করুন। ইনবক্সে প্রতিদিনের বার্তাটিও পড়ে নিন।"
+      },
+      "en": {
+        "label": "What to study today",
+        "title": "Today’s tasks on Home",
+        "text": "Start with “Today’s tasks” (আজকের কাজ) on Home. Read the daily message in your Inbox too."
+      }
+    },
+    {
+      "id": "plan",
+      "screens": [
+        "home"
+      ],
+      "bn": {
+        "label": "পরীক্ষা সামনে রেখে",
+        "title": "আপনার পরীক্ষার পরিকল্পনা",
+        "text": "নিজের পরীক্ষা বেছে নিন, কত দিন বাকি দেখুন। শেষ ১৪ দিনে হোমে সবচেয়ে গুরুত্বপূর্ণ অসমাপ্ত টপিকগুলো আগে আসে।"
+      },
+      "en": {
+        "label": "Keep your exam in view",
+        "title": "Your exam plan",
+        "text": "Pick your exam and see the days left. In the last 14 days, Home puts the most important unfinished topics first."
+      }
+    },
+    {
+      "id": "assistant",
+      "screens": [
+        "assistant"
+      ],
+      "bn": {
+        "label": "সাহায্য ও মনে করানো",
+        "title": "মাস্টার দা ও ঐচ্ছিক রিমাইন্ডার",
+        "text": "মাস্টার দা অ্যাপ নিয়ে সাধারণ প্রশ্নের তৈরি উত্তর খোঁজে, অ্যাক্সেস চালু থাকলে নোটেও খোঁজে; উত্তর না পেলে শিক্ষককে প্রশ্ন পাঠাতে পারেন (২৪ ঘণ্টায় সর্বোচ্চ ৫টি), উত্তর পাবেন ইনবক্সে। দৈনিক রিমাইন্ডার শুরুতে বন্ধ থাকে—আপনি সময় বেছে চালু করলেই নোটিফিকেশনের অনুমতি চাওয়া হয়।"
+      },
+      "en": {
+        "label": "Help and a reminder",
+        "title": "মাস্টার দা and an optional reminder",
+        "text": "মাস্টার দা finds ready answers about the app and, with access on, searches the notes; if no answer is found, send a question to a teacher (up to 5 per 24 hours) and receive the reply in your Inbox. The daily reminder is off by default—you choose the time, and notification permission is requested only when you turn it on."
+      }
+    }
+  ]
+}
